@@ -1,56 +1,51 @@
-import { useState } from 'react';
-import type { PopupConfig, CardData } from '../../types/types.ts';
-import avatar from '../../images/avatar.jpg';
+import { useContext } from 'react';
+import type {
+  CardData,
+  PopupConfig,
+} from '../../types/types.ts';
+import CurrentUserContext from '../../contexts/CurrentUserContext.tsx';
 import editIcon from '../../images/edit-icon.svg';
-import Card from './Card/Card.tsx';
-import Popup from './Popup/Popup.tsx';
-import EditAvatar from './Popup/EditAvatar/EditAvatar.tsx';
-import EditProfile from './Popup/EditProfile/EditProfile.tsx';
-import NewCard from './Popup/NewCard/NewCard.tsx';
+import Card from './components/card/Card.tsx';
+import Popup from './components/popup/Popup.tsx';
+import EditAvatar from './components/popup/EditAvatar/EditAvatar.tsx';
+import EditProfile from './components/popup/EditProfile/EditProfile.tsx';
+import NewCard from './components/popup/NewCard/NewCard.tsx';
 
-const cards: CardData[] = [
-  {
-    isLiked: false,
-    _id: '5d1f0611d321eb4bdcd707dd',
-    name: 'Yosemite Valley',
-    link: 'https://practicum-content.s3.us-west-1.amazonaws.com/web-code/moved_yosemite.jpg',
-    owner: '5d1f0611d321eb4bdcd707dd',
-    createdAt: '2019-07-05T08:10:57.741Z',
-  },
-  {
-    isLiked: false,
-    _id: '5d1f064ed321eb4bdcd707de',
-    name: 'Lake Louise',
-    link: 'https://practicum-content.s3.us-west-1.amazonaws.com/web-code/moved_lake-louise.jpg',
-    owner: '5d1f0611d321eb4bdcd707dd',
-    createdAt: '2019-07-05T08:11:58.324Z',
-  },
-];
-console.log(cards);
+type MainProps = {
+  cards: CardData[];
+  popup: PopupConfig | null;
+  handleOpenPopup: (popup: PopupConfig) => void;
+  handleClosePopup: () => void;
+  handleCardLike: (card: CardData) => Promise<void>;
+  handleCardDelete: (card: CardData) => Promise<void>;
+};
 
-export default function Main(): React.JSX.Element {
-  const [popup, setPopup] = useState<PopupConfig | null>(null);
+export default function Main(props: MainProps): React.JSX.Element {
+  const {
+    cards,
+    popup,
+    handleOpenPopup,
+    handleClosePopup,
+    handleCardLike,
+    handleCardDelete,
+  } = props;
+  const { currentUser } = useContext(CurrentUserContext);
 
   const newCardPopup: PopupConfig = {
     title: 'Nuevo lugar',
+    contentClassName: 'popup__content_type_new-card',
     children: <NewCard />,
   };
   const editProfilePopup: PopupConfig = {
     title: 'Editar perfil',
+    contentClassName: 'popup__content_type_edit',
     children: <EditProfile />,
   };
   const editAvatarPopup: PopupConfig = {
     title: 'Cambiar foto de perfil',
+    contentClassName: 'popup__content_type_avatar',
     children: <EditAvatar />,
   };
-
-  function handleOpenPopup(popupConfig: PopupConfig): void {
-    setPopup(popupConfig);
-  }
-
-  function handleClosePopup(): void {
-    setPopup(null);
-  }
 
   return (
     <main className='content'>
@@ -62,9 +57,9 @@ export default function Main(): React.JSX.Element {
           onClick={() => handleOpenPopup(editAvatarPopup)}
         >
           <img
-            alt='Avatar de Jacques Cousteau'
+            alt={`Avatar de ${currentUser?.name ?? 'usuario'}`}
             className='profile__image'
-            src={avatar}
+            src={currentUser?.avatar}
           />
           <span className='profile__avatar-overlay'>
             <img
@@ -75,14 +70,14 @@ export default function Main(): React.JSX.Element {
           </span>
         </button>
         <div className='profile__info'>
-          <h1 className='profile__title'>Jacques Cousteau</h1>
+          <h1 className='profile__title'>{currentUser?.name}</h1>
           <button
             aria-label='Editar perfil'
             className='profile__edit-button'
             type='button'
             onClick={() => handleOpenPopup(editProfilePopup)}
           ></button>
-          <p className='profile__description'>Explorador</p>
+          <p className='profile__description'>{currentUser?.about}</p>
         </div>
         <button
           aria-label='Agregar tarjeta'
@@ -98,6 +93,8 @@ export default function Main(): React.JSX.Element {
               key={card._id}
               card={card}
               handleOpenPopup={handleOpenPopup}
+              handleCardLike={handleCardLike}
+              handleCardDelete={handleCardDelete}
             />
           ))}
         </ul>
@@ -106,6 +103,7 @@ export default function Main(): React.JSX.Element {
         <Popup
           onClose={handleClosePopup}
           title={popup.title}
+          contentClassName={popup.contentClassName}
           isOpen={popup !== null}
         >
           {popup.children}

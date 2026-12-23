@@ -1,10 +1,25 @@
+import { useContext, useRef } from 'react';
+import CurrentUserContext from '../../../../../contexts/CurrentUserContext.tsx';
+
 export default function EditAvatar(): React.JSX.Element {
+  const { handleUpdateAvatar } = useContext(CurrentUserContext);
+  const avatarRef = useRef<HTMLInputElement>(null);
+
+  const handleSubmit = (event: React.SubmitEvent<HTMLFormElement>): void => {
+    event.preventDefault();
+
+    if (avatarRef.current) {
+      void handleUpdateAvatar({ avatar: avatarRef.current.value });
+    }
+  };
+
   return (
     <form
       className='popup__form'
       id='avatar-form'
       name='avatar-form'
       noValidate
+      onSubmit={handleSubmit}
     >
       <label className='popup__field'>
         <input
@@ -12,6 +27,7 @@ export default function EditAvatar(): React.JSX.Element {
           id='avatar-link'
           name='avatar'
           placeholder='Enlace a la nueva foto'
+          ref={avatarRef}
           required
           type='url'
         />

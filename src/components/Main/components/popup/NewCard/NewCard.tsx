@@ -1,10 +1,23 @@
+import { useContext, useState } from 'react';
+import CurrentUserContext from '../../../../../contexts/CurrentUserContext.tsx';
+
 export default function NewCard(): React.JSX.Element {
+  const { handleAddPlaceSubmit } = useContext(CurrentUserContext);
+  const [name, setName] = useState('');
+  const [link, setLink] = useState('');
+
+  const handleSubmit = (event: React.SubmitEvent<HTMLFormElement>): void => {
+    event.preventDefault();
+    void handleAddPlaceSubmit({ name, link });
+  };
+
   return (
     <form
       className='popup__form'
       id='new-card-form'
       name='new-card-form'
       noValidate
+      onSubmit={handleSubmit}
     >
       <label className='popup__field'>
         <input
@@ -16,6 +29,8 @@ export default function NewCard(): React.JSX.Element {
           maxLength={30}
           required
           type='text'
+          value={name}
+          onChange={(event) => setName(event.target.value)}
         />
         <span className='popup__error' id='card-name-error'></span>
       </label>
@@ -27,6 +42,8 @@ export default function NewCard(): React.JSX.Element {
           placeholder='Enlace de la imagen'
           required
           type='url'
+          value={link}
+          onChange={(event) => setLink(event.target.value)}
         />
         <span className='popup__error' id='card-url-error'></span>
       </label>
